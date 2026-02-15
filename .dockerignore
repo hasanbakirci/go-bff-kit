@@ -1,0 +1,10 @@
+bin/
+*.exe
+vendor/
+.git/
+.github/
+*.log
+tmp/
+.idea/
+.vscode/
+Dockerfile

@@ -1,0 +1,295 @@
+basePath: /api/v1
+definitions:
+  errorx.AppError:
+    properties:
+      code:
+        $ref: '#/definitions/errorx.ErrorCode'
+      err: {}
+      message:
+        type: string
+      statusCode:
+        type: integer
+    type: object
+  errorx.ErrorCode:
+    enum:
+    - INTERNAL_ERROR
+    - BAD_REQUEST
+    - NOT_FOUND
+    - DEPENDENCY_ERROR
+    - UNAUTHORIZED
+    type: string
+    x-enum-varnames:
+    - ErrCodeInternal
+    - ErrCodeBadRequest
+    - ErrCodeNotFound
+    - ErrCodeDependency
+    - ErrCodeUnauthorized
+  product.MobileResponse:
+    properties:
+      id:
+        type: integer
+      price:
+        description: Formatted price
+        type: string
+      title:
+        type: string
+    type: object
+  product.Product:
+    properties:
+      description:
+        type: string
+      id:
+        type: integer
+      images:
+        items:
+          type: string
+        type: array
+      price:
+        type: number
+      title:
+        type: string
+    type: object
+  product.WebResponse:
+    properties:
+      description:
+        type: string
+      id:
+        type: integer
+      images:
+        items:
+          type: string
+        type: array
+      price:
+        type: number
+      seller:
+        $ref: '#/definitions/user.User'
+      title:
+        type: string
+    type: object
+  response.MobileResponseWrapper:
+    properties:
+      data:
+        $ref: '#/definitions/product.MobileResponse'
+      error_code:
+        type: string
+      message:
+        type: string
+      request_id:
+        type: string
+      success:
+        type: boolean
+    type: object
+  response.ProductListResponseWrapper:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/product.Product'
+        type: array
+      error_code:
+        type: string
+      message:
+        type: string
+      request_id:
+        type: string
+      success:
+        type: boolean
+    type: object
+  response.UserListResponseWrapper:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/user.User'
+        type: array
+      error_code:
+        type: string
+      message:
+        type: string
+      request_id:
+        type: string
+      success:
+        type: boolean
+    type: object
+  response.UserResponseWrapper:
+    properties:
+      data:
+        $ref: '#/definitions/user.User'
+      error_code:
+        type: string
+      message:
+        type: string
+      request_id:
+        type: string
+      success:
+        type: boolean
+    type: object
+  response.WebResponseWrapper:
+    properties:
+      data:
+        $ref: '#/definitions/product.WebResponse'
+      error_code:
+        type: string
+      message:
+        type: string
+      request_id:
+        type: string
+      success:
+        type: boolean
+    type: object
+  user.User:
+    properties:
+      company:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      phone:
+        type: string
+      username:
+        type: string
+      website:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: BFF service for mobile and web clients.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Go BFF Kit API
+  version: "1.0"
+paths:
+  /mobile/products/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get aggregated product details for mobile application
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.MobileResponseWrapper'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/errorx.AppError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/errorx.AppError'
+      summary: Get mobile product details
+      tags:
+      - products
+  /products:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of all products
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.ProductListResponseWrapper'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/errorx.AppError'
+      summary: List products
+      tags:
+      - products
+  /users:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of all users
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserListResponseWrapper'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/errorx.AppError'
+      summary: List users
+      tags:
+      - users
+  /users/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get user details by ID
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserResponseWrapper'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/errorx.AppError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/errorx.AppError'
+      summary: Get user details
+      tags:
+      - users
+  /web/products/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get aggregated product details for web application including seller
+        info
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.WebResponseWrapper'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/errorx.AppError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/errorx.AppError'
+      summary: Get web product details
+      tags:
+      - products
+swagger: "2.0"
