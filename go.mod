@@ -1,6 +1,6 @@
 module go-bff-kit
 
-go 1.25.0
+go 1.23.0
 
 require (
 	github.com/banzaicloud/logrus-runtime-formatter v0.0.0-20190729070250-5ae5475bae5e
