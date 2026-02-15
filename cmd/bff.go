@@ -58,46 +58,15 @@ func init() {
 
 // @host      localhost:8080
 // @BasePath  /api/v1
-// @host      localhost:8080
-// @BasePath  /api/v1
 func runBff(env string) {
 	// Initialize Logger
 	logrusLogger := log.SetupLogger()
-	// slog.SetDefault(logger) // slog is removed
 
 	// Load Configuration
 	cfg, err := config.Load(env)
 	if err != nil {
 		logrusLogger.WithFields(logrus.Fields{"error": err}).Fatal("Failed to load configuration")
 	}
-
-	// Initialize Specific Clients
-	// Adapt new config structure to client.ClientConfig if needed, OR update constructors.
-	// We will update constructors to accept the new config struct directly or parts of it.
-	// For now, let's map it to keep changes minimal or update the BaseClient.
-	// Actually, let's look at BaseClient. It expects *ClientConfig.
-	// We should update BaseClient to expect *config.Client (from internal/config).
-
-	// Temporary mapping to avoid breaking everything at once, or better yet, update BaseClient?
-	// User wants refactor. Let's update BaseClient in the next step.
-	// Here we will assume BaseClient and others are updated to accept config.App/Client/Services etc.
-
-	// For this step to compile, we need to update imports too.
-	// NOTE: We need to see what `client.NewBaseClient` expects.
-	// It currently expects `*client.ClientConfig`.
-	// I will refactor BaseClient to use `*config.Client` in the next step.
-	// So for this file, let's just make it call the new stuff and fail compilation until I fix the other files.
-	// Wait, I can't leave it broken.
-
-	// Let's create the old config struct from the new one temporarily OR update the files in order.
-	// "Update cmd/bff.go" is usually the integrator.
-
-	// Let's do the updates in `internal/client` FIRST? No, I'm already in cmd/bff task.
-	// I will use a local struct mapping for now to keep it compilable if I don't update client immediately.
-	// But the goal is to Remove internal/client/config.go.
-
-	// Let's pass the new config to NewBaseClient.
-	// config.Client is compatible?
 
 	productBase := client.NewBaseClient(cfg.Client, client.ProductAPIName)
 	userBase := client.NewBaseClient(cfg.Client, client.UserAPIName)
