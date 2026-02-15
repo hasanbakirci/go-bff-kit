@@ -2,13 +2,13 @@ package cmd
 
 import (
 	"context"
-	"go-bff-kit/internal/bff/config"
 	productHandler "go-bff-kit/internal/bff/handler/product"
 	userHandler "go-bff-kit/internal/bff/handler/user"
 	"go-bff-kit/internal/bff/routes"
 	"go-bff-kit/internal/client"
 	"go-bff-kit/internal/client/product_api"
 	"go-bff-kit/internal/client/user_api"
+	"go-bff-kit/internal/config"
 	"go-bff-kit/internal/service/product"
 	"go-bff-kit/internal/service/user"
 	"go-bff-kit/pkg/log"
@@ -58,21 +58,53 @@ func init() {
 
 // @host      localhost:8080
 // @BasePath  /api/v1
+// @host      localhost:8080
+// @BasePath  /api/v1
 func runBff(env string) {
 	// Initialize Logger
 	logrusLogger := log.SetupLogger()
 	// slog.SetDefault(logger) // slog is removed
 
-	cfg := config.GetBFFConfig(env)
+	// Load Configuration
+	cfg, err := config.Load(env)
+	if err != nil {
+		logrusLogger.WithFields(logrus.Fields{"error": err}).Fatal("Failed to load configuration")
+	}
 
 	// Initialize Specific Clients
-	clientCfg := client.GetClientConfig(env)
+	// Adapt new config structure to client.ClientConfig if needed, OR update constructors.
+	// We will update constructors to accept the new config struct directly or parts of it.
+	// For now, let's map it to keep changes minimal or update the BaseClient.
+	// Actually, let's look at BaseClient. It expects *ClientConfig.
+	// We should update BaseClient to expect *config.Client (from internal/config).
 
-	productBase := client.NewBaseClient(clientCfg, client.ProductAPIName)
-	userBase := client.NewBaseClient(clientCfg, client.UserAPIName)
+	// Temporary mapping to avoid breaking everything at once, or better yet, update BaseClient?
+	// User wants refactor. Let's update BaseClient in the next step.
+	// Here we will assume BaseClient and others are updated to accept config.App/Client/Services etc.
 
-	productClient := product_api.NewClient(productBase, clientCfg.Product)
-	userClient := user_api.NewClient(userBase, clientCfg.User)
+	// For this step to compile, we need to update imports too.
+	// NOTE: We need to see what `client.NewBaseClient` expects.
+	// It currently expects `*client.ClientConfig`.
+	// I will refactor BaseClient to use `*config.Client` in the next step.
+	// So for this file, let's just make it call the new stuff and fail compilation until I fix the other files.
+	// Wait, I can't leave it broken.
+
+	// Let's create the old config struct from the new one temporarily OR update the files in order.
+	// "Update cmd/bff.go" is usually the integrator.
+
+	// Let's do the updates in `internal/client` FIRST? No, I'm already in cmd/bff task.
+	// I will use a local struct mapping for now to keep it compilable if I don't update client immediately.
+	// But the goal is to Remove internal/client/config.go.
+
+	// Let's pass the new config to NewBaseClient.
+	// config.Client is compatible?
+
+	productBase := client.NewBaseClient(cfg.Client, client.ProductAPIName)
+	userBase := client.NewBaseClient(cfg.Client, client.UserAPIName)
+
+	// ProductAPI client needs BaseURL.
+	productClient := product_api.NewClient(productBase, cfg.Services.Product)
+	userClient := user_api.NewClient(userBase, cfg.Services.User)
 
 	// Initialize Services
 	userService := user.NewService(userClient)
@@ -110,7 +142,7 @@ func runBff(env string) {
 
 	// Start Server
 	go func() {
-		addr := ":" + cfg.Port
+		addr := ":" + cfg.App.Port
 		logrusLogger.WithFields(logrus.Fields{"addr": addr}).Info("Starting server")
 		if err := e.Start(addr); err != nil && err != http.ErrServerClosed {
 			e.Logger.Fatal("shutting down the server")

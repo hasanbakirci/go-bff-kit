@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 	"fmt"
+	"go-bff-kit/internal/config"
 	"go-bff-kit/internal/errorx"
 	"time"
 
@@ -13,6 +14,9 @@ import (
 const (
 	ErrCircuitBreakerOpen      = "circuit breaker is open"
 	ErrDownstreamServiceFailed = "downstream service failed"
+
+	ProductAPIName = "product-api"
+	UserAPIName    = "user-api"
 )
 
 type BaseClient struct {
@@ -20,7 +24,7 @@ type BaseClient struct {
 	cb     *gobreaker.CircuitBreaker
 }
 
-func NewBaseClient(cfg *ClientConfig, name string) *BaseClient {
+func NewBaseClient(cfg config.Client, name string) *BaseClient {
 	st := gobreaker.Settings{
 		Name:        name,
 		MaxRequests: 5,

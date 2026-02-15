@@ -1,0 +1,18 @@
+app:
+  env: "prod"
+  port: "80"
+
+server:
+  read_timeout: "30s"
+  write_timeout: "30s"
+
+client:
+  timeout: "10s"
+  retry_count: 5
+  circuit_breaker_ratio: 0.7
+
+services:
+  product:
+    url: "https://api.production.com/products"
+  user:
+    url: "https://api.production.com/users"

@@ -3,6 +3,7 @@ package product_api
 import (
 	"context"
 	"fmt"
+	"go-bff-kit/internal/config"
 	"net/http"
 
 	"go-bff-kit/internal/client"
@@ -10,10 +11,10 @@ import (
 
 type Client struct {
 	*client.BaseClient
-	config client.ProductConfig
+	config config.ProductService
 }
 
-func NewClient(base *client.BaseClient, cfg client.ProductConfig) *Client {
+func NewClient(base *client.BaseClient, cfg config.ProductService) *Client {
 	return &Client{
 		BaseClient: base,
 		config:     cfg,
@@ -21,7 +22,7 @@ func NewClient(base *client.BaseClient, cfg client.ProductConfig) *Client {
 }
 
 func (c *Client) GetProduct(ctx context.Context, id int) (*Product, error) {
-	url := fmt.Sprintf("%s/%d", c.config.BaseURL, id)
+	url := fmt.Sprintf("%s/%d", c.config.URL, id)
 	var product Product
 	err := c.Request(ctx, http.MethodGet, url, nil, &product)
 	if err != nil {
@@ -31,7 +32,7 @@ func (c *Client) GetProduct(ctx context.Context, id int) (*Product, error) {
 }
 
 func (c *Client) ListProducts(ctx context.Context) ([]Product, error) {
-	url := c.config.BaseURL
+	url := c.config.URL
 	var response struct {
 		Products []Product `json:"products"`
 	}
